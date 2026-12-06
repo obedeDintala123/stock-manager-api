@@ -1,4 +1,3 @@
-
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { NotFoundException } from '@nestjs/common';
@@ -8,14 +7,8 @@ import { Product } from './entities/product.entity.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 
-import {
-  vi,
-  describe,
-  it,
-  expect,
-  beforeEach,
-  afterEach,
-} from 'vitest';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { ResponseMessages } from '../common/enums/response-message.js';
 
 describe('ProductsService', () => {
   let service: ProductsService;
@@ -28,6 +21,7 @@ describe('ProductsService', () => {
     findAndCount: vi.fn(),
     merge: vi.fn(),
     remove: vi.fn(),
+    delete: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -118,8 +112,8 @@ describe('ProductsService', () => {
 
       mockProductsRepository.findOneBy.mockResolvedValue(product);
 
-      mockProductsRepository.merge.mockImplementation(
-        (entity, changes) => Object.assign(entity, changes),
+      mockProductsRepository.merge.mockImplementation((entity, changes) =>
+        Object.assign(entity, changes),
       );
 
       mockProductsRepository.save.mockResolvedValue(updatedProduct);
@@ -147,9 +141,7 @@ describe('ProductsService', () => {
     it('should throw NotFoundException when product does not exist', async () => {
       mockProductsRepository.findOneBy.mockResolvedValue(null);
 
-      await expect(service.update(id, dto)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(service.update(id, dto)).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -165,25 +157,27 @@ describe('ProductsService', () => {
 
     it('should delete a product successfully', async () => {
       mockProductsRepository.findOneBy.mockResolvedValue(product);
-      mockProductsRepository.remove.mockResolvedValue(product);
+      mockProductsRepository.delete.mockResolvedValue({ affected: 1 });
 
-      const result = await service.remove(id);
+      const result = await service.remove(product.id);
 
-      expect(mockProductsRepository.findOneBy).toHaveBeenCalledWith({ id });
+      expect(mockProductsRepository.findOneBy).toHaveBeenCalledWith({
+        id: product.id,
+      });
 
-      expect(mockProductsRepository.remove).toHaveBeenCalledWith(product);
+      expect(mockProductsRepository.delete).toHaveBeenCalledWith(
+        product.id,
+      );
 
       expect(result).toEqual({
-        message: 'Product deleted successfully',
+        message: ResponseMessages.PRODUCT_DELETED,
       });
     });
 
     it('should throw NotFoundException when product does not exist', async () => {
       mockProductsRepository.findOneBy.mockResolvedValue(null);
 
-      await expect(service.remove(id)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(service.remove(id)).rejects.toThrow(NotFoundException);
 
       expect(mockProductsRepository.remove).not.toHaveBeenCalled();
     });
