@@ -51,7 +51,7 @@ export class ProductsService {
     const product = await this.productsRepository.findOneBy({ id });
 
     if (!product) {
-      throw new NotFoundException('Product not found');
+      throw new NotFoundException(ResponseMessages.PRODUCT_NOT_FOUND);
     }
 
     return product;

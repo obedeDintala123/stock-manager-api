@@ -1,26 +1,81 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateWarehouseDto } from './dto/create-warehouse.dto.js';
 import { UpdateWarehouseDto } from './dto/update-warehouse.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Warehouse } from './entities/warehouse.entity.js';
+import { Repository } from 'typeorm';
+import { ResponseMessages } from '../common/enums/response-message.js';
 
 @Injectable()
 export class WarehousesService {
-  create(createWarehouseDto: CreateWarehouseDto) {
-    return 'This action adds a new warehouse';
+  constructor(
+    @InjectRepository(Warehouse)
+    private warehouseRepository: Repository<Warehouse>,
+  ) {}
+
+  async create(
+    createWarehouseDto: CreateWarehouseDto,
+  ): Promise<{ message: ResponseMessages; data: Warehouse }> {
+    const warehouse = this.warehouseRepository.create(createWarehouseDto);
+
+    const savedWarehouse = await this.warehouseRepository.save(warehouse);
+
+    return {
+      message: ResponseMessages.WAREHOUSE_CREATED,
+      data: savedWarehouse,
+    };
   }
 
-  findAll() {
-    return `This action returns all warehouses`;
+  async findAll(page: number, limit: number) {
+    const [warehouses, total] = await this.warehouseRepository.findAndCount({
+      skip: (page - 1) * limit,
+      take: limit,
+      order: {
+        createdAt: 'DESC',
+      },
+    });
+
+    return {
+      data: warehouses,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} warehouse`;
+  async findOne(id: string): Promise<Warehouse> {
+    const warehouse = await this.warehouseRepository.findOneBy({ id });
+
+    if (!warehouse) {
+      throw new NotFoundException(ResponseMessages.WAREHOUSE_NOT_FOUND);
+    }
+
+    return warehouse;
   }
 
-  update(id: number, updateWarehouseDto: UpdateWarehouseDto) {
-    return `This action updates a #${id} warehouse`;
+  async update(
+    id: string,
+    updateWarehouseDto: UpdateWarehouseDto,
+  ): Promise<{ message: ResponseMessages; data: Warehouse }> {
+    const warehouse = await this.findOne(id);
+
+    this.warehouseRepository.merge(warehouse, updateWarehouseDto);
+
+    const updatedWarehouse = await this.warehouseRepository.save(warehouse);
+    return {
+      message: ResponseMessages.WAREHOUSE_UPDATED,
+      data: updatedWarehouse,
+    };
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} warehouse`;
+  async remove(id: string): Promise<{ message: ResponseMessages }> {
+    await this.findOne(id);
+
+    await this.warehouseRepository.delete(id);
+
+    return {
+      message: ResponseMessages.WAREHOUSE_DELETED,
+    };
   }
 }
