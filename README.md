@@ -7,6 +7,7 @@ API REST para gestão de produtos, armazéns, níveis de estoque e movimentos de
 - Node.js compatível com NestJS 12
 - pnpm
 - PostgreSQL 19 (local ou via Docker Compose)
+- Docker
 
 ## Configuração
 
@@ -90,6 +91,31 @@ As rotas de listagem aceitam `page` e `limit`. A listagem de movimentos também 
 pnpm test
 pnpm lint
 ```
+
+### Executar a collection Postman
+
+A collection `stock-manager.postman_collection.json` testa os endpoints de produtos, armazéns, níveis de estoque e movimentos. Também envia duas saídas de estoque em simultâneo e verifica que uma é aceite (`201`), a outra recebe conflito (`409`) e o saldo não fica negativo.
+
+Pré-requisitos:
+
+- Postman CLI instalado e disponível no `PATH` (`postman --version`);
+- PostgreSQL configurado no `.env` e em execução;
+- API em execução, por exemplo com `pnpm start:dev`.
+
+Com a API no endereço padrão (`http://localhost:3001`), execute:
+
+```bash
+postman collection run stock-manager.postman_collection.json
+```
+
+Para usar outra URL base:
+
+```bash
+postman collection run stock-manager.postman_collection.json \
+  --env-var baseUrl=http://localhost:3002/api/v1
+```
+
+A collection cria produtos, armazéns e movimentos no banco para exercitar os fluxos. Os registros associados aos movimentos permanecem no banco após a execução, pois a API não oferece remoção de movimentos ou níveis de estoque. Execute-a apenas num banco de desenvolvimento ou teste, nunca num banco de produção.
 
 ## Persistência
 

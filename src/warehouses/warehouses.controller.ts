@@ -1,5 +1,5 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query, DefaultValuePipe, ParseIntPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNotFoundResponse, ApiBadRequestResponse, ApiQuery, ApiParam, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse, ApiNotFoundResponse, ApiBadRequestResponse, ApiQuery, ApiParam, ApiBody, ApiConflictResponse } from '@nestjs/swagger';
 import { WarehousesService } from './warehouses.service.js';
 import { CreateWarehouseDto } from './dto/create-warehouse.dto.js';
 import { UpdateWarehouseDto } from './dto/update-warehouse.dto.js';
@@ -80,5 +80,6 @@ export class WarehousesController {
   @ApiParam({ name: 'id', description: 'Warehouse ID' })
   @ApiOkResponse({ description: ResponseMessages.WAREHOUSE_DELETED })
   @ApiNotFoundResponse({ description: ResponseMessages.WAREHOUSE_NOT_FOUND })
+  @ApiConflictResponse({ description: ResponseMessages.WAREHOUSE_HAS_REFERENCES })
   remove(@Param('id') id: string) { return this.warehousesService.remove(id); }
 }

@@ -1,0 +1,505 @@
+{
+  "info": {
+    "name": "Stock Manager API - endpoint and concurrency checks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:3001/api/v1" }],
+  "item": [
+    {
+      "name": "Create product",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman concurrency {{runId}}\",\"description\":\"Postman API verification\",\"price\":10}"
+        },
+        "url": "{{baseUrl}}/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('product created', () => pm.response.to.have.status(201));",
+              "const body = pm.response.json(); pm.collectionVariables.set('productId', body.data.id); pm.collectionVariables.set('runId', Date.now().toString());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List products",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products?page=1&limit=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('products listed', () => pm.response.to.have.status(200));",
+              "pm.test('pagination response', () => pm.expect(pm.response.json()).to.have.property('totalPages'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get product",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('product fetched', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update product",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman concurrency updated\",\"price\":11}"
+        },
+        "url": "{{baseUrl}}/products/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('product updated', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create source warehouse",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman source {{runId}}\",\"code\":\"PS-{{runId}}\",\"isActive\":true}"
+        },
+        "url": "{{baseUrl}}/warehouses"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('source warehouse created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('sourceId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create destination warehouse",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman destination {{runId}}\",\"code\":\"PD-{{runId}}\",\"isActive\":true}"
+        },
+        "url": "{{baseUrl}}/warehouses"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('destination warehouse created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('destinationId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List warehouses",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/warehouses?page=1&limit=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('warehouses listed', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get warehouse",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/warehouses/{{sourceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('warehouse fetched', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update warehouse",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"description\":\"Postman test warehouse\"}"
+        },
+        "url": "{{baseUrl}}/warehouses/{{sourceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('warehouse updated', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create stock entry",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"productId\":\"{{productId}}\",\"type\":\"IN\",\"destinationWarehouseId\":\"{{sourceId}}\",\"quantity\":10,\"description\":\"Postman concurrency seed\"}"
+        },
+        "url": "{{baseUrl}}/stock-movement/create/entry"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('stock entry created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('movementId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List stock levels",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/stock-levels?page=1&limit=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('stock levels listed', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read stock level id and product/warehouse filters",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/stock-levels/product/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('stock levels for product found', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('stockLevelId', pm.response.json()[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get stock level by id",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/stock-levels/{{stockLevelId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('stock level fetched', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stock levels by warehouse",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/stock-levels/warehouse/{{sourceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('stock levels for warehouse found', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Concurrent competing exits",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const base = pm.variables.get('baseUrl');",
+              "const url = base + '/stock-movement/create/exit';",
+              "const payload = { productId: pm.collectionVariables.get('productId'), sourceWarehouseId: pm.collectionVariables.get('sourceId'), quantity: 7, type: 'OUT' };",
+              "const send = () => new Promise(resolve => pm.sendRequest({ url, method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify(payload) } }, (err, res) => resolve({ err, res })));",
+              "Promise.all([send(), send()]).then(results => {",
+              "  pm.test('both concurrent requests received responses', () => pm.expect(results.every(x => !x.err)).to.eql(true));",
+              "  const codes = results.map(x => x.res && x.res.code).sort();",
+              "  pm.test('exactly one exit succeeds and one conflicts', () => pm.expect(codes).to.eql([201, 409]));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stock after competing exits",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/stock-levels/product/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('only one exit changed stock; quantity is 3', () => pm.expect(Number(pm.response.json()[0].quantity)).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create transfer",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"productId\":\"{{productId}}\",\"type\":\"TRANSFER\",\"sourceWarehouseId\":\"{{sourceId}}\",\"destinationWarehouseId\":\"{{destinationId}}\",\"quantity\":2}"
+        },
+        "url": "{{baseUrl}}/stock-movement/create/transfer"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('transfer created', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List stock movements",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/stock-movement?page=1&limit=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('stock movements listed', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get stock movement",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/stock-movement/{{movementId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('stock movement fetched', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Movements by product",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/stock-movement/product/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('product movements fetched', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Movements by warehouse",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/stock-movement/warehouse/{{sourceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('warehouse movements fetched', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete referenced product returns conflict",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/products/{{productId}}" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('referenced product deletion returns 409 and clear message', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().message).to.include('Cannot delete product'); });"] } }]
+    },
+    {
+      "name": "Delete referenced warehouse returns conflict",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/warehouses/{{sourceId}}" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('referenced warehouse deletion returns 409 and clear message', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().message).to.include('Cannot delete warehouse'); });"] } }]
+    },
+    {
+      "name": "Create disposable product for delete",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman disposable {{runId}}\",\"price\":1}"
+        },
+        "url": "{{baseUrl}}/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('disposable product created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('deleteProductId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete product",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/products/{{deleteProductId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('unreferenced product deleted', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create disposable warehouse for delete",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman disposable warehouse {{runId}}\",\"code\":\"PDL-{{runId}}\",\"isActive\":true}"
+        },
+        "url": "{{baseUrl}}/warehouses"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('disposable warehouse created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('deleteWarehouseId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete warehouse",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/warehouses/{{deleteWarehouseId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('unreferenced warehouse deleted', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

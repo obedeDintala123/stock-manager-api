@@ -18,6 +18,7 @@ import {
   ApiOkResponse,
   ApiNotFoundResponse,
   ApiBadRequestResponse,
+  ApiConflictResponse,
   ApiQuery,
   ApiParam,
   ApiBody,
@@ -110,6 +111,7 @@ export class ProductsController {
   @ApiOkResponse({ description: ResponseMessages.PRODUCT_DELETED })
   @ApiBadRequestResponse({ description: 'ID must be a UUID' })
   @ApiNotFoundResponse({ description: ResponseMessages.PRODUCT_NOT_FOUND })
+  @ApiConflictResponse({ description: ResponseMessages.PRODUCT_HAS_REFERENCES })
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.productsService.remove(id);
   }

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -78,7 +78,14 @@ export class ProductsService {
   async remove(id: string): Promise<{ message: ResponseMessages }> {
     await this.findOne(id);
 
-    await this.productsRepository.delete(id);
+    try {
+      await this.productsRepository.delete(id);
+    } catch (error) {
+      if ((error as { code?: string }).code === '23503') {
+        throw new ConflictException(ResponseMessages.PRODUCT_HAS_REFERENCES);
+      }
+      throw error;
+    }
 
     return {
       message: ResponseMessages.PRODUCT_DELETED,

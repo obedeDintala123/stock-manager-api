@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { ResponseMessages } from '../common/enums/response-message.js';
@@ -79,5 +79,13 @@ describe('WarehousesService', () => {
     repository.findOneBy.mockResolvedValue(null);
     await expect(service.remove('missing')).rejects.toThrow(NotFoundException);
     expect(repository.delete).not.toHaveBeenCalled();
+  });
+
+  it('returns a conflict when a warehouse has foreign-key references', async () => {
+    repository.findOneBy.mockResolvedValue({ id: 'wh-1' });
+    repository.delete.mockRejectedValue({ code: '23503' });
+    await expect(service.remove('wh-1')).rejects.toThrow(
+      new ConflictException(ResponseMessages.WAREHOUSE_HAS_REFERENCES),
+    );
   });
 });

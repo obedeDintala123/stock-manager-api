@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateWarehouseDto } from './dto/create-warehouse.dto.js';
 import { UpdateWarehouseDto } from './dto/update-warehouse.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -72,7 +72,14 @@ export class WarehousesService {
   async remove(id: string): Promise<{ message: ResponseMessages }> {
     await this.findOne(id);
 
-    await this.warehouseRepository.delete(id);
+    try {
+      await this.warehouseRepository.delete(id);
+    } catch (error) {
+      if ((error as { code?: string }).code === '23503') {
+        throw new ConflictException(ResponseMessages.WAREHOUSE_HAS_REFERENCES);
+      }
+      throw error;
+    }
 
     return {
       message: ResponseMessages.WAREHOUSE_DELETED,

@@ -2,9 +2,11 @@ export enum ResponseMessages {
   PRODUCT_CREATED = 'Product created successfully',
   PRODUCT_UPDATED = 'Product updated successfully',
   PRODUCT_DELETED = 'Product deleted successfully',
+  PRODUCT_HAS_REFERENCES = 'Cannot delete product because stock levels or stock movements are associated with it',
   WAREHOUSE_CREATED = 'Warehouse created successfully',
   WAREHOUSE_UPDATED = 'Warehouse updated successfully',
   WAREHOUSE_DELETED = 'Warehouse deleted successfully',
+  WAREHOUSE_HAS_REFERENCES = 'Cannot delete warehouse because stock levels or stock movements are associated with it',
 
   STOCK_MOVEMENT_CREATED = 'Stock movement created successfully',
   STOCK_MOVEMENT_UPDATED = 'Stock movement updated successfully',

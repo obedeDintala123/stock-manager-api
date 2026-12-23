@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -173,6 +173,14 @@ describe('ProductsService', () => {
         NotFoundException,
       );
       expect(productsRepository.delete).not.toHaveBeenCalled();
+    });
+
+    it('returns a conflict when a product has foreign-key references', async () => {
+      productsRepository.findOneBy.mockResolvedValue({ id: 'product-1' });
+      productsRepository.delete.mockRejectedValue({ code: '23503' });
+      await expect(service.remove('product-1')).rejects.toThrow(
+        new ConflictException(ResponseMessages.PRODUCT_HAS_REFERENCES),
+      );
     });
   });
 });
