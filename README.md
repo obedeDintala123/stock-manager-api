@@ -11,6 +11,13 @@ API REST para gestão de produtos, armazéns, níveis de estoque e movimentos de
 
 ## Configuração
 
+Clone o repositório e entre na pasta do projeto:
+
+```bash
+git clone https://github.com/obedeDintala123/stock-manager-api.git
+cd stock-manager-api
+```
+
 Instale as dependências e crie o arquivo de ambiente a partir do exemplo:
 
 ```bash
