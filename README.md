@@ -80,7 +80,7 @@ Todas as rotas abaixo usam o prefixo `/api/v1`.
 | Produtos | `POST /products`, `GET /products`, `GET /products/:id`, `PATCH /products/:id`, `DELETE /products/:id` |
 | Armazéns | `POST /warehouses`, `GET /warehouses`, `GET /warehouses/:id`, `PATCH /warehouses/:id`, `DELETE /warehouses/:id` |
 | Níveis de estoque | `GET /stock-levels`, `GET /stock-levels/:id`, `GET /stock-levels/product/:productId`, `GET /stock-levels/warehouse/:warehouseId` |
-| Movimentos | `POST /stock-movement/create/entry`, `POST /stock-movement/create/exit`, `POST /stock-movement/create/transfer`, `GET /stock-movement`, `GET /stock-movement/:id`, `GET /stock-movement/product/:id`, `GET /stock-movement/warehouse/:id` |
+| Movimentos | `POST /stock-movement/create/entry`, `POST /stock-movement/create/exit`, `POST /stock-movement/create/transfer`, `GET /stock-movement`, `GET /stock-movement/:id`, `GET /stock-movement/product/:productId`, `GET /stock-movement/warehouse/:warehouseId` |
 
 As rotas de listagem aceitam `page` e `limit`. A listagem de movimentos também aceita o filtro `type` (`IN`, `OUT` ou `TRANSFER`). Os corpos das requisições e os códigos de resposta estão descritos na documentação Scalar.
 
@@ -88,8 +88,6 @@ As rotas de listagem aceitam `page` e `limit`. A listagem de movimentos também 
 
 ```bash
 pnpm test
-pnpm test:e2e
-pnpm test:cov
 pnpm lint
 ```
 
