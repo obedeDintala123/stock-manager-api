@@ -21,13 +21,52 @@ describe('WarehousesService', () => {
   });
 
   it('creates a warehouse and returns the created message', async () => {
-    const dto = { name: 'Central', code: 'WH-CENTRAL' };
-    const warehouse = { id: 'wh-1', ...dto } as Warehouse;
-    repository.create.mockReturnValue(warehouse);
-    repository.save.mockResolvedValue(warehouse);
-    await expect(service.create(dto as any)).resolves.toEqual({ message: ResponseMessages.WAREHOUSE_CREATED, data: warehouse });
-    expect(repository.create).toHaveBeenCalledWith(dto);
-    expect(repository.save).toHaveBeenCalledWith(warehouse);
+    const dto = { name: 'Central' };
+    const warehouse = {
+      id: 'wh-1',
+      ...dto,
+      code: expect.stringMatching(/^CE\d{8}-[A-F0-9]{4}$/),
+    } as Warehouse;
+    repository.create.mockImplementation((values) => values);
+    repository.save.mockImplementation(async (values) => ({ id: 'wh-1', ...values }));
+    const result = await service.create(dto as any);
+    expect(result.message).toBe(ResponseMessages.WAREHOUSE_CREATED);
+    expect(result.data).toMatchObject(warehouse);
+    expect(repository.create).toHaveBeenCalledWith({
+      ...dto,
+      code: expect.stringMatching(/^CE\d{8}-[A-F0-9]{4}$/),
+    });
+    expect(repository.save).toHaveBeenCalledWith(repository.create.mock.results[0].value);
+  });
+
+  it('retries with a new code after a unique constraint conflict', async () => {
+    const dto = { name: 'Luanda Norte' };
+    vi.spyOn(Math, 'random')
+      .mockReturnValueOnce(0.5)
+      .mockReturnValueOnce(0.6);
+    repository.create.mockImplementation((values) => values);
+    repository.save
+      .mockRejectedValueOnce({ code: '23505' })
+      .mockImplementationOnce(async (values) => ({ id: 'wh-2', ...values }));
+
+    const result = await service.create(dto as any);
+    const firstCode = repository.create.mock.calls[0][0].code;
+    const secondCode = repository.create.mock.calls[1][0].code;
+
+    expect(result.data.code).toBe(secondCode);
+    expect(secondCode).not.toBe(firstCode);
+    expect(repository.save).toHaveBeenCalledTimes(2);
+    vi.restoreAllMocks();
+  });
+
+  it('throws a conflict after exhausting code generation retries', async () => {
+    repository.create.mockImplementation((values) => values);
+    repository.save.mockRejectedValue({ code: '23505' });
+
+    await expect(service.create({ name: 'Luanda Sul' } as any)).rejects.toThrow(
+      new ConflictException(ResponseMessages.WAREHOUSE_CODE_CONFLICT),
+    );
+    expect(repository.save).toHaveBeenCalledTimes(5);
   });
 
   it('lists warehouses with pagination metadata', async () => {

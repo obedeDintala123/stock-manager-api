@@ -21,17 +21,33 @@ export class WarehousesService {
   async create(
     createWarehouseDto: CreateWarehouseDto,
   ): Promise<{ message: ResponseMessages; data: Warehouse }> {
-    const warehouse = this.warehouseRepository.create({
-      ...createWarehouseDto,
-      code: generateWarehouseCode(createWarehouseDto.name, new Date()),
-    });
+    const maxAttempts = 5;
 
-    const savedWarehouse = await this.warehouseRepository.save(warehouse);
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      const warehouse = this.warehouseRepository.create({
+        ...createWarehouseDto,
+        code: generateWarehouseCode(createWarehouseDto.name, new Date()),
+      });
 
-    return {
-      message: ResponseMessages.WAREHOUSE_CREATED,
-      data: savedWarehouse,
-    };
+      try {
+        const savedWarehouse = await this.warehouseRepository.save(warehouse);
+
+        return {
+          message: ResponseMessages.WAREHOUSE_CREATED,
+          data: savedWarehouse,
+        };
+      } catch (error) {
+        if ((error as { code?: string }).code !== '23505') {
+          throw error;
+        }
+
+        if (attempt === maxAttempts - 1) {
+          throw new ConflictException(ResponseMessages.WAREHOUSE_CODE_CONFLICT);
+        }
+      }
+    }
+
+    throw new ConflictException(ResponseMessages.WAREHOUSE_CODE_CONFLICT);
   }
 
   async findAll(page: number, limit: number) {
