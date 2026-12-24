@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#111411" />
     <meta name="description" content="Stock Manager API — uma API REST para gerir produtos, armazéns, níveis de stock e movimentos de inventário." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Stock Manager API — inventário em movimento</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,8 +17,7 @@
     <div class="page-grain" aria-hidden="true"></div>
     <header class="site-header">
       <a class="brand" href="#inicio" aria-label="Stock Manager API, início">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>stock<span class="brand-light">manager</span><small>API / PROJECT 01</small></span>
+        <img src="/stock-manager-logo.svg" width="250" height="48" alt="Stock Manager API" />
       </a>
       <nav class="main-nav" aria-label="Navegação principal">
         <a href="#sistema">Sistema</a>
@@ -70,7 +70,7 @@
         <div class="feature-list">
           <article class="feature-row"><span class="feature-number">01</span><div class="feature-title"><span class="feature-icon" data-jigg="cube" aria-hidden="true"></span><h3>Produtos</h3></div><p>Catálogo com nome, descrição, preço e imagem. Atualizações parciais para manter os dados ao dia.</p><span class="feature-route">/products</span><span class="feature-arrow" aria-hidden="true">↗</span></article>
           <article class="feature-row"><span class="feature-number">02</span><div class="feature-title"><span class="feature-icon" data-jigg="building" aria-hidden="true"></span><h3>Armazéns</h3></div><p>Localizações identificadas e ativáveis, com dados de contacto e gestão.</p><span class="feature-route">/warehouses</span><span class="feature-arrow" aria-hidden="true">↗</span></article>
-          <article class="feature-row"><span class="feature-number">03</span><div class="feature-title"><span class="feature-icon" data-jigg="cube" aria-hidden="true"></span><h3>Níveis de stock</h3></div><p>Consulta de quantidades por produto, armazém ou registo individual.</p><span class="feature-route">/stock-levels</span><span class="feature-arrow" aria-hidden="true">↗</span></article>
+          <article class="feature-row"><span class="feature-number">03</span><div class="feature-title"><span class="feature-icon" data-jigg="cube" aria-hidden="true"></span><h3>Níveis de stock</h3></div><p>Consulta de quantidades por produto, armazém ou registo individual, com uma rota para identificar stock baixo.</p><span class="feature-route">/stock-levels</span><span class="feature-arrow" aria-hidden="true">↗</span></article>
           <article class="feature-row"><span class="feature-number">04</span><div class="feature-title"><span class="feature-icon" data-jigg="cart" aria-hidden="true"></span><h3>Movimentos</h3></div><p>Entradas, saídas e transferências. Saídas condicionadas pelo saldo disponível.</p><span class="feature-route">/stock-movement</span><span class="feature-arrow" aria-hidden="true">↗</span></article>
         </div>
       </section>
@@ -81,7 +81,7 @@
           <div class="route-groups">
             <article class="route-group"><div class="route-group-head"><span>01</span><h3>Produtos</h3><code>/products</code></div><ul><li><b class="method post">POST</b><code>/products</code><span>Criar produto</span></li><li><b class="method get">GET</b><code>/products</code><span>Listar produtos</span></li><li><b class="method get">GET</b><code>/products/:id</code><span>Consultar produto</span></li><li><b class="method patch">PATCH</b><code>/products/:id</code><span>Atualizar produto</span></li><li><b class="method delete">DELETE</b><code>/products/:id</code><span>Eliminar produto*</span></li></ul></article>
             <article class="route-group"><div class="route-group-head"><span>02</span><h3>Armazéns</h3><code>/warehouses</code></div><ul><li><b class="method post">POST</b><code>/warehouses</code><span>Criar armazém</span></li><li><b class="method get">GET</b><code>/warehouses</code><span>Listar armazéns</span></li><li><b class="method get">GET</b><code>/warehouses/:id</code><span>Consultar armazém</span></li><li><b class="method patch">PATCH</b><code>/warehouses/:id</code><span>Atualizar armazém</span></li><li><b class="method delete">DELETE</b><code>/warehouses/:id</code><span>Eliminar armazém*</span></li></ul></article>
-            <article class="route-group"><div class="route-group-head"><span>03</span><h3>Níveis de stock</h3><code>/stock-levels</code></div><ul><li><b class="method get">GET</b><code>/stock-levels</code><span>Listar níveis</span></li><li><b class="method get">GET</b><code>/stock-levels/:id</code><span>Consultar nível</span></li><li><b class="method get">GET</b><code>/stock-levels/product/:productId</code><span>Por produto</span></li><li><b class="method get">GET</b><code>/stock-levels/warehouse/:warehouseId</code><span>Por armazém</span></li></ul></article>
+            <article class="route-group"><div class="route-group-head"><span>03</span><h3>Níveis de stock</h3><code>/stock-levels</code></div><ul><li><b class="method get">GET</b><code>/stock-levels</code><span>Listar níveis</span></li><li><b class="method get">GET</b><code>/stock-levels/low-stock</code><span>Stock baixo (limite no .env)</span></li><li><b class="method get">GET</b><code>/stock-levels/:id</code><span>Consultar nível</span></li><li><b class="method get">GET</b><code>/stock-levels/product/:productId</code><span>Por produto</span></li><li><b class="method get">GET</b><code>/stock-levels/warehouse/:warehouseId</code><span>Por armazém</span></li></ul></article>
             <article class="route-group"><div class="route-group-head"><span>04</span><h3>Movimentos</h3><code>/stock-movement</code></div><ul><li><b class="method post">POST</b><code>/stock-movement/create/entry</code><span>Registar entrada</span></li><li><b class="method post">POST</b><code>/stock-movement/create/exit</code><span>Registar saída</span></li><li><b class="method post">POST</b><code>/stock-movement/create/transfer</code><span>Transferir stock</span></li><li><b class="method get">GET</b><code>/stock-movement</code><span>Listar movimentos</span></li><li><b class="method get">GET</b><code>/stock-movement/:id</code><span>Consultar movimento</span></li><li><b class="method get">GET</b><code>/stock-movement/product/:id</code><span>Por produto</span></li><li><b class="method get">GET</b><code>/stock-movement/warehouse/:id</code><span>Por armazém</span></li></ul></article>
           </div>
           <p class="route-footnote">* A exclusão retorna <code>409 Conflict</code> quando existem níveis ou movimentos associados.</p>
@@ -106,7 +106,7 @@
       <section class="final-cta section-wrap"><span class="eyebrow">CÓDIGO ABERTO / REPOSITÓRIO</span><h2>O próximo movimento<br />começa <em>no código.</em></h2><a class="button button-primary" href="https://github.com/obedeDintala123/stock-manager-api" target="_blank" rel="noreferrer">Abrir repositório <span aria-hidden="true">↗</span></a></section>
     </main>
 
-    <footer class="site-footer"><div class="section-wrap footer-inner"><a class="brand footer-brand" href="#inicio"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>stock<span class="brand-light">manager</span><small>API / PROJECT 01</small></span></a><span class="footer-credit">Desenvolvido por <b>Obede Dintala</b></span><a class="back-top" href="#inicio">Voltar ao topo <span aria-hidden="true">↑</span></a></div><div class="section-wrap footer-bottom"><span>GESTÃO DE INVENTÁRIO / 2026</span><span>NESTJS · POSTGRESQL · TYPEORM</span></div></footer>
+    <footer class="site-footer"><div class="section-wrap footer-inner"><a class="brand footer-brand" href="#inicio" aria-label="Stock Manager API, voltar ao início"><img src="/stock-manager-logo.svg" width="250" height="48" alt="Stock Manager API" /></a><span class="footer-credit">Desenvolvido por <b>Obede Dintala</b></span><a class="back-top" href="#inicio">Voltar ao topo <span aria-hidden="true">↑</span></a></div><div class="section-wrap footer-bottom"><span>GESTÃO DE INVENTÁRIO / 2026</span><span>NESTJS · POSTGRESQL · TYPEORM</span></div></footer>
     <div class="copy-toast" role="status" aria-live="polite" aria-atomic="true"></div>
   </body>
 </html>

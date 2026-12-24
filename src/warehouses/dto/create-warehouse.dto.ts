@@ -14,11 +14,6 @@ export class CreateWarehouseDto {
   @MaxLength(150)
   name: string;
 
-  @IsNotEmpty()
-  @IsString()
-  @MaxLength(50)
-  code: string;
-
   @IsOptional()
   @IsString()
   description?: string;
@@ -52,8 +47,4 @@ export class CreateWarehouseDto {
   @IsString()
   @MaxLength(30)
   managerPhone?: string;
-
-  @IsOptional()
-  @IsBoolean()
-  isActive?: boolean
 }

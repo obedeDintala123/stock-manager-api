@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { LessThanOrEqual, Repository } from 'typeorm';
 import { StockLevel } from './entities/stock-level.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ResponseMessages } from '../common/enums/response-message.js';
@@ -73,5 +73,35 @@ export class StockLevelsService {
     }
 
     return warehouseStockLevels;
+  }
+
+  async findProductLowStock(page: number, limit: number) {
+    const threshold = Number(process.env.LOW_STOCK_THRESHOLD);
+
+    if (!Number.isFinite(threshold)) {
+      throw new Error(ResponseMessages.LOW_STOCK_THRESHOLD);
+    }
+
+    const [productLowStock, total] =
+      await this.stockLevelRepository.findAndCount({
+        skip: (page - 1) * limit,
+        take: limit,
+        where: {
+          quantity: LessThanOrEqual(threshold),
+        },
+        order: {
+          createdAt: 'DESC',
+        },
+        relations: {
+          product: true,
+        },
+      });
+    return {
+      data: productLowStock,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
   }
 }

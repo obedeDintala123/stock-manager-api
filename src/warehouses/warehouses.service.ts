@@ -1,10 +1,15 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateWarehouseDto } from './dto/create-warehouse.dto.js';
 import { UpdateWarehouseDto } from './dto/update-warehouse.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Warehouse } from './entities/warehouse.entity.js';
 import { Repository } from 'typeorm';
 import { ResponseMessages } from '../common/enums/response-message.js';
+import { generateWarehouseCode } from '../lib/utlis.js';
 
 @Injectable()
 export class WarehousesService {
@@ -16,7 +21,10 @@ export class WarehousesService {
   async create(
     createWarehouseDto: CreateWarehouseDto,
   ): Promise<{ message: ResponseMessages; data: Warehouse }> {
-    const warehouse = this.warehouseRepository.create(createWarehouseDto);
+    const warehouse = this.warehouseRepository.create({
+      ...createWarehouseDto,
+      code: generateWarehouseCode(createWarehouseDto.name, new Date()),
+    });
 
     const savedWarehouse = await this.warehouseRepository.save(warehouse);
 

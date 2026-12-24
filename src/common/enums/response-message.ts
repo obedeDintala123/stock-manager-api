@@ -28,4 +28,6 @@ export enum ResponseMessages {
   WAREHOUSE_UNAVAILABLE = 'Warehouse unavailable',
   INSUFFICIENT_STOCK_AVAILABLE = 'Insufficient stock available',
   INVALID_WAREHOUSE_TRANSFER = 'Invalid Warehouse Transfer',
+
+  LOW_STOCK_THRESHOLD = 'LOW_STOCK_THRESHOLD must be a valid number'
 }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="48" viewBox="0 0 250 48" fill="none">
+  <rect x="1" y="1" width="46" height="46" rx="13" fill="#171B17" stroke="#91BD3D" stroke-opacity=".7"/>
+  <path d="M12 32h5V21h-5v11Zm10 0h5V15h-5v17Zm10 0h5V9h-5v23Z" fill="#C4F26A"/>
+  <text x="59" y="28" fill="#F1F1E9" font-family="DM Sans, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-1.1">stock</text>
+  <text x="109" y="28" fill="#AEB4A7" font-family="DM Sans, Arial, sans-serif" font-size="21" font-weight="400" letter-spacing="-1.1">manager</text>
+  <text x="60" y="41" fill="#92988D" font-family="DM Mono, monospace" font-size="7" letter-spacing="1.4">API / PROJECT 01</text>
+</svg>

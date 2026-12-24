@@ -1,5 +1,9 @@
 # Stock Manager API
 
+<p align="center">
+  <img src="site/public/stock-manager-logo.svg" alt="Stock Manager API" width="250" />
+</p>
+
 API REST para gestão de produtos, armazéns, níveis de estoque e movimentos de estoque. Construída com NestJS, TypeORM e PostgreSQL.
 
 ## Requisitos
@@ -38,6 +42,7 @@ Preencha `.env` com as credenciais do PostgreSQL. `DB_*` é usado pela aplicaç�
 | `POSTGRES_PASSWORD` | Senha criada no container PostgreSQL |
 | `POSTGRES_DB` | Banco criado no container PostgreSQL |
 | `PORT` | Porta HTTP da API (padrão: `3001`) |
+| `LOW_STOCK_THRESHOLD` | Quantidade máxima para um nível ser considerado stock baixo (exemplo: `10`) |
 
 ### PostgreSQL com Docker Compose
 
@@ -87,10 +92,18 @@ Todas as rotas abaixo usam o prefixo `/api/v1`.
 | --- | --- |
 | Produtos | `POST /products`, `GET /products`, `GET /products/:id`, `PATCH /products/:id`, `DELETE /products/:id` |
 | Armazéns | `POST /warehouses`, `GET /warehouses`, `GET /warehouses/:id`, `PATCH /warehouses/:id`, `DELETE /warehouses/:id` |
-| Níveis de estoque | `GET /stock-levels`, `GET /stock-levels/:id`, `GET /stock-levels/product/:productId`, `GET /stock-levels/warehouse/:warehouseId` |
+| Níveis de estoque | `GET /stock-levels`, `GET /stock-levels/low-stock`, `GET /stock-levels/:id`, `GET /stock-levels/product/:productId`, `GET /stock-levels/warehouse/:warehouseId` |
 | Movimentos | `POST /stock-movement/create/entry`, `POST /stock-movement/create/exit`, `POST /stock-movement/create/transfer`, `GET /stock-movement`, `GET /stock-movement/:id`, `GET /stock-movement/product/:productId`, `GET /stock-movement/warehouse/:warehouseId` |
 
-As rotas de listagem aceitam `page` e `limit`. A listagem de movimentos também aceita o filtro `type` (`IN`, `OUT` ou `TRANSFER`). Os corpos das requisições e os códigos de resposta estão descritos na documentação Scalar.
+As rotas de listagem aceitam `page` e `limit`. `GET /stock-levels/low-stock` retorna os níveis cuja quantidade é menor ou igual a `LOW_STOCK_THRESHOLD` e inclui os dados do produto; configure essa variável no `.env` (por exemplo, `LOW_STOCK_THRESHOLD=10`). A listagem de movimentos também aceita o filtro `type` (`IN`, `OUT` ou `TRANSFER`). Os corpos das requisições e os códigos de resposta estão descritos na documentação Scalar.
+
+Exemplo da rota de stock baixo:
+
+```http
+GET /api/v1/stock-levels/low-stock?page=1&limit=10
+```
+
+A resposta é paginada no formato `{ data, total, page, limit, totalPages }`. A definição OpenAPI, incluindo os parâmetros, a resposta e os possíveis erros, está disponível em `/docs`.
 
 ## Testes e qualidade
 
